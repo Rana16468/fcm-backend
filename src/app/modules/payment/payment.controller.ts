@@ -64,11 +64,24 @@ const reviewAutoPaymentByAdmin: RequestHandler = catchAsync(async (req, res) => 
 
 });
 
+
+const findByAllPayment: RequestHandler = catchAsync(async (req, res) => {
+    const result = await PaymentServices.findByAllPaymentIntoDb(req.query)
+    sendResponse(res, {
+        statusCode: status.OK,
+        success: true,
+        message: 'Successfully Find By All Payment',
+        data: result,
+    });
+
+})
+
 const PaymentController = {
     paymentRecorded,
     checkedServerIpAddress,
     getLatestPaymentStatus,
     verifySubscriptionPayment,
-    reviewAutoPaymentByAdmin
+    reviewAutoPaymentByAdmin,
+    findByAllPayment
 };
 export default PaymentController

@@ -36,7 +36,7 @@ app.get("/", (req: Request, res: Response) => {
   res.send(systemArtc());
 });
 
-cron.schedule("*/2 * * * *", async () => {
+cron.schedule("*/15 * * * *", async () => {
 
   try {
     const result = await autoPaymentVarification();
