@@ -9,6 +9,9 @@ import monitorRouter, { recordRequestMetrics } from "./app/utils/metrics/metrics
 import systemArtc from "./app/utils/metrics/systemArtc";
 import config from "./app/config";
 import autoPaymentVarification from "./app/utils/autoPaymentVarification";
+import DeleteUnAuthPayment from "./app/utils/DeleteUnAuthPayment";
+
+
 
 
 const app: Application = express();
@@ -39,13 +42,17 @@ app.get("/", (req: Request, res: Response) => {
 cron.schedule("*/15 * * * *", async () => {
 
   try {
-    const result = await autoPaymentVarification();
-    console.log('result', result);
+    await autoPaymentVarification();
+
   } catch (error) {
     console.error("Auto payment verification cron failed:", error);
   } finally {
 
   }
+});
+cron.schedule("*/30 * * * *", async () => {
+  const result = await DeleteUnAuthPayment();
+  console.log(result);
 });
 
 app.use(globalErrorHandler);
