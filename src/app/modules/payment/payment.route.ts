@@ -29,5 +29,7 @@ router.patch("/review-auto-payment",
     validationRequest(PaymentValidation.ReviewAutoPaymentSchema),
     PaymentController.reviewAutoPaymentByAdmin);
 
+router.get("/all-payment", auth(Role.ADMIN),PaymentController.findByAllPayment)
+
 const PaymentRouter = router;
 export default PaymentRouter

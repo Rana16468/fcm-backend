@@ -8,7 +8,8 @@ import userPaymentReceivedTemplate from "../../utils/templates/userPaymentReceiv
 import AppError from "../../errors/AppError";
 import status from "http-status";
 import { addCalendarMonthsExact, getMonthsDiff } from "../../utils/email/commonFun";
-import { AdminReviewAction, FakeRollbackSummary } from "./payment.constant";
+import { AdminReviewAction, BOOLEAN_FILTER_KEYS, FakeRollbackSummary, PAYMENT_FILTER_FIELDS, PAYMENT_SEARCH_FIELDS, PAYMENT_SORT_FIELDS } from "./payment.constant";
+import { meta, QueryBuilder, QueryParams } from "../../builder/QueryBuilder";
 
 type TAddSubscriptionPayload = Partial<SubscriptionUser> & {
     userId: string;
@@ -644,6 +645,73 @@ const reviewAutoPaymentByAdminIntoDb = async (
 };
 
 
+const normalizeBooleanQuery = (query: QueryParams): QueryParams => {
+    const normalized: QueryParams = { ...query };
+
+    for (const key of BOOLEAN_FILTER_KEYS   ) {
+        const val = normalized[key];
+        if (typeof val === "string") {
+            const lower = val.trim().toLowerCase();
+            if (lower === "true") {
+                normalized[key] = true;
+            } else if (lower === "false") {
+                normalized[key] = false;
+            }
+        }
+    }
+
+    return normalized;
+};
+
+const findByAllPaymentIntoDb = async (query: QueryParams) => {
+    try {
+        const sanitizedQuery = normalizeBooleanQuery(query);
+
+        const builtQuery = new QueryBuilder(sanitizedQuery)
+            .search(PAYMENT_SEARCH_FIELDS)
+            .filter([...PAYMENT_FILTER_FIELDS, ...BOOLEAN_FILTER_KEYS])
+            .scope({ isDeleted: false })
+            .build("createdAt", PAYMENT_SORT_FIELDS);
+
+        const [data, total] = await Promise.all([
+            prisma.payment.findMany({
+                where: builtQuery.where,
+                orderBy: builtQuery.orderBy,
+                skip: builtQuery.skip,
+                take: builtQuery.take,
+                select: {
+                    id: true,
+                    amount: true,
+                    paymentStatus: true,
+                    paymentMethod: true,
+                    user: {
+                        select: {
+                            name: true,
+                            email: true,
+                            city: true,
+                            phone: true,
+                        },
+                    },
+                    isPayAuthorized: true,
+                    isPayAutoAccepted: true,
+                    txId: true,
+                    createdAt: true,
+                },
+            }),
+            prisma.payment.count({
+                where: builtQuery.where,
+            }),
+        ]);
+
+        return {
+            meta: meta(total, builtQuery),
+            data,
+        };
+    } catch (error) {
+        throw catchError(error);
+    }
+};
+
 
 
 
@@ -652,7 +720,8 @@ const PaymentServices = {
     checkedServerIpAddress,
     getLatestPaymentStatusFromDb,
     verifySubscriptionPaymentIntoDb,
-    reviewAutoPaymentByAdminIntoDb
+    reviewAutoPaymentByAdminIntoDb,
+    findByAllPaymentIntoDb
 };
 
 export default PaymentServices;
