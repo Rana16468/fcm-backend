@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import monitorRouter, { recordRequestMetrics } from "./app/utils/metrics/metricsMiddleware";
 import systemArtc from "./app/utils/metrics/systemArtc";
 import config from "./app/config";
+import autoPaymentVarification from "./app/utils/autoPaymentVarification";
 
 
 const app: Application = express();
@@ -29,10 +30,23 @@ app.use(recordRequestMetrics);
 app.use("/api/v1", router);
 app.use("/api/v1/monitor", monitorRouter);
 
+// autoPaymentVarification
+
 app.get("/", (req: Request, res: Response) => {
   res.send(systemArtc());
 });
-;
+
+cron.schedule("*/2 * * * *", async () => {
+
+  try {
+    const result = await autoPaymentVarification();
+    console.log('result', result);
+  } catch (error) {
+    console.error("Auto payment verification cron failed:", error);
+  } finally {
+
+  }
+});
 
 app.use(globalErrorHandler);
 

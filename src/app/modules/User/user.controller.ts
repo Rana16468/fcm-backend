@@ -41,6 +41,8 @@ const createUser: RequestHandler = catchAsync(async (req, res) => {
 
 const createAccount: RequestHandler = catchAsync(async (req, res) => {
     const result = await UserService.createAccountIntoDb(req.body);
+    const { refreshToken, ...responseData } = result;
+    res.cookie("refreshToken", refreshToken, refreshCookieOptions);
     sendResponse(res, {
         statusCode: httpStatus.CREATED,
         success: true,

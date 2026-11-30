@@ -24,30 +24,34 @@ enum QrStatus {
 }
 
 model User {
-  id               String          @id @default(auto()) @map("_id") @db.ObjectId
-  name             String
-  phone            String?
-  city             String?
-  email            String?
-  photo            String?
-  status           Status          @default(ACTIVE)
-  role             Role            @default(USER)
-  os               String?
-  browser          String?
-  device           String?
-  ipAddress        String?
-  isOnline         Boolean         @default(false)
-  isVerify         Boolean         @default(false)
-  isDeleted        Boolean         @default(false)
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  qrSessions       QrSession[]
-  suppliers        Suppliers[]
-  transactions     Transactions[]
-  products         Products[]
-  invoices         Invoices[]
-  expenses         Expenses[]
-  businessProfiles BusinessProfile?
+  id                     String                  @id @default(auto()) @map("_id") @db.ObjectId
+  name                   String
+  phone                  String?
+  city                   String?
+  password               String?
+  email                  String?
+  photo                  String?
+  status                 Status                  @default(ACTIVE)
+  role                   Role                    @default(USER)
+  os                     String?
+  browser                String?
+  device                 String?
+  ipAddress              String?
+  isOnline               Boolean                 @default(false)
+  isVerify               Boolean                 @default(false)
+  isDeleted              Boolean                 @default(false)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  qrSessions             QrSession[]
+  suppliers              Suppliers[]
+  transactions           Transactions[]
+  products               Products[]
+  invoices               Invoices[]
+  expenses               Expenses[]
+  businessProfiles       BusinessProfile?
+  subscriptionUsers      SubscriptionUser[]
+  payments               Payment[]
+  draftSubscriptionUsers DraftSubscriptionUser[]
 
   @@index([phone, email, status, os, browser, device, isDeleted, isVerify, createdAt])
   @@index([role, city])
@@ -246,4 +250,81 @@ model QrSession {
 
   @@index([sessionId, status, userId])
   @@map("qr_sessions")
+}
+
+enum SubscriptionStatus {
+  free
+  paid
+}
+
+model SubscriptionUser {
+  id       String             @id @default(auto()) @map("_id") @db.ObjectId
+  userId   String             @db.ObjectId
+  user     User               @relation(fields: [userId], references: [id])
+  amount   Float              @default(0.00)
+  month    Int                @default(1)
+  isActive Boolean            @default(true)
+  status   SubscriptionStatus @default(free)
+  startOn  DateTime           @default(now())
+  endOn    DateTime           @default(now())
+
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, status])
+  @@map("subscription_user")
+}
+
+enum PaymentStatus {
+  paid
+  unpaid
+}
+
+enum SPaymentMethod {
+  BKASH
+  ROCKET
+  DBBL
+}
+
+model Payment {
+  id                    String                 @id @default(auto()) @map("_id") @db.ObjectId
+  userId                String                 @db.ObjectId
+  user                  User                   @relation(fields: [userId], references: [id])
+  paymentStatus         PaymentStatus          @default(unpaid)
+  txId                  String                 @unique
+  amount                Float
+  paymentMethod         SPaymentMethod
+  isPayAuthorized       Boolean                @default(false)
+  isPayAutoAccepted     Boolean                @default(false)
+  isDeleted             Boolean                @default(false)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  draftSubscriptionUser DraftSubscriptionUser?
+
+  @@index([userId])
+  @@index([paymentStatus])
+  @@index([paymentMethod])
+  @@index([isPayAuthorized])
+  @@index([isPayAutoAccepted])
+  @@map("payments")
+}
+
+model DraftSubscriptionUser {
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String  @db.ObjectId
+  user      User    @relation(fields: [userId], references: [id])
+  paymantId String  @unique @db.ObjectId
+  payment   Payment @relation(fields: [paymantId], references: [id])
+
+  status  SubscriptionStatus @default(paid)
+  startOn DateTime           @default(now())
+  endOn   DateTime           @default(now())
+
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, paymantId, status])
+  @@map("draf_subscription_users")
 }

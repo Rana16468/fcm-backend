@@ -6,6 +6,8 @@ import TransactionsRoutes from "../modules/transactions/transactions.route";
 import InvoicesRouter from "../modules/Invoices/Invoices.route";
 import ExpensesRouter from "../modules/expenses/expenses.route";
 import InsightsRouter from "../modules/Insights/Insights.route";
+import SubscriptionUserRouter from "../modules/subscription_user/subscription_user.route";
+import PaymentRouter from "../modules/payment/payment.route";
 
 
 
@@ -41,6 +43,14 @@ const moduleRoutes = [
   {
     path: "/insights",
     route: InsightsRouter
+  },
+  {
+    path: '/subscription_user',
+    route: SubscriptionUserRouter
+  },
+  {
+    path: '/payment',
+    route: PaymentRouter
   }
 
 ];

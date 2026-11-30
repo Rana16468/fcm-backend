@@ -6,7 +6,7 @@ dotenv.config({ path: path.join(process.cwd(), ".env") });
 export default {
   port: process.env.PORT || 5000,
   host: process.env.HOST || '0.0.0.0',
-  
+
   frontend_url: process.env.FRONTEND_URL,
   allowed_origins: [
     process.env.FRONTEND_URL,
@@ -33,11 +33,19 @@ export default {
     nodemailer_email: process.env.NODEMAILER_EMAIL,
     nodemailer_password: process.env.NODEMAILER_PASSWORD,
   },
-redis: {
+  brevo_email: {
+    brevo_api_key: process.env.BREVO_API_KEY,
+    brevo_sender_email: process.env.BREVO_SENDER_EMAIL,
+    brevo_sender_name: process.env.BREVO_SENDER_NAME
+  },
+  redis: {
     host: process.env.REDIS_HOST || "localhost",
     port: Number(process.env.REDIS_PORT) || 6379,
     password: process.env.REDIS_PASSWORD || undefined, // 👈 এটি যোগ করুন
     url: process.env.REDIS_URL,
   },
-  house_listing: Number(process.env.HOUSE_LISTING)
+  house_listing: Number(process.env.HOUSE_LISTING),
+  admin_email: process.env.ADMIN_EMAIL,
+  client_url: process.env.CLIENT_URL,
+  ip_address: process.env.IP_ADDRESS
 };
