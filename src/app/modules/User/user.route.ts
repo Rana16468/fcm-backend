@@ -88,7 +88,10 @@ router.patch("/update-business-profle",
   validationRequest(UserValidation.updateUserZodSchema),
   UserController.businessProfile
 )
-
+router.get("/my-business-profile",
+  auth(Role.ADMIN, Role.USER),
+  UserController.findMyBusinessProfile
+)
 
 const UserRoutes = router;
 export default UserRoutes;

@@ -64,16 +64,38 @@ const getMyAllProducts: RequestHandler = catchAsync(async (req, res) => {
     });
 });
 
-const winningProduct:RequestHandler=catchAsync(async(req , res)=>{
+const winningProduct: RequestHandler = catchAsync(async (req, res) => {
 
-    const result=await ProductsServices.winningProductFromDb(req.user.id, req.query);
+    const result = await ProductsServices.winningProductFromDb(req.user.id, req.query);
     sendResponse(res, {
         statusCode: status.OK,
         success: true,
         message: 'Find My All Product Successfully',
         data: result,
     });
-})
+});
+
+const spcificProductAnalysis: RequestHandler = catchAsync(async (req, res) => {
+
+    const result = await ProductsServices.spcificProductAnalysisIntoDb(req.user.id, req.params.productId as string, req.query);
+    sendResponse(res, {
+        statusCode: status.OK,
+        success: true,
+        message: 'Specific product analysis fetched successfully',
+        data: result,
+    });
+});
+
+const checkMeta: RequestHandler = catchAsync(async (req, res) => {
+
+    const result = await ProductsServices.checkMetaIntoDb();
+    sendResponse(res, {
+        statusCode: status.OK,
+        success: true,
+        message: 'Meta information fetched successfully',
+        data: result,
+    });
+});
 
 const ProductsController = {
     createProduct,
@@ -82,7 +104,9 @@ const ProductsController = {
     updateProduct,
     deleteProduct,
     getMyAllProducts,
-    winningProduct
+    winningProduct,
+    spcificProductAnalysis,
+    checkMeta
 };
 
 export default ProductsController;

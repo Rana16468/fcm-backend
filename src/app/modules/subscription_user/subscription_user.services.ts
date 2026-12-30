@@ -26,7 +26,7 @@ const addedSubscriptionUserIntoDb = async (payload: TAddSubscriptionPayload) => 
 
         return await prisma.$transaction(async (tx) => {
 
-            
+
             const existing = await tx.subscriptionUser.findFirst({
                 where: { userId, isDeleted: false },
                 orderBy: { createdAt: "desc" },

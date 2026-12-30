@@ -10,6 +10,7 @@ import systemArtc from "./app/utils/metrics/systemArtc";
 import config from "./app/config";
 import autoPaymentVarification from "./app/utils/autoPaymentVarification";
 import DeleteUnAuthPayment from "./app/utils/DeleteUnAuthPayment";
+import { checkMetaIntoDb } from "./app/modules/products/products.services";
 
 
 
@@ -54,6 +55,14 @@ cron.schedule("*/30 * * * *", async () => {
   const result = await DeleteUnAuthPayment();
   console.log(result);
 });
+
+// cron.schedule("* * * * *", async () => {
+//   try {
+//     await checkMetaIntoDb();
+//   } catch (error) {
+//     console.error("Check Meta Into DB cron failed:", error);
+//   }
+// });
 
 app.use(globalErrorHandler);
 

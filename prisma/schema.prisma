@@ -328,3 +328,70 @@ model DraftSubscriptionUser {
   @@index([userId, paymantId, status])
   @@map("draf_subscription_users")
 }
+
+model Manufacturer {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  sourceId  Int?       @unique
+  name      String     @unique
+
+  medicines Medicine[]
+}
+
+model Medicine {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+
+  // Unique identifiers
+  medicineId     String        @unique
+  uuid           String        @unique
+
+  // Essential information
+  productName    String?
+  brand          String?
+  genericName    String?
+  strength       String?
+  dosageForm     String?
+
+  // Manufacturer
+  manufacturerId String?       @db.ObjectId
+  manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id])
+
+  // Image
+  image          String?
+
+  // Price
+  price          Float?
+
+  // Timestamps
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Indexes
+  @@index([productName])
+  @@index([brand])
+  @@index([genericName])
+  @@index([dosageForm])
+  @@index([manufacturerId])
+}
+
+
+model MedicineImportState {
+  id            String   @id @map("_id")
+
+  cursor        String?
+
+  totalRequests Int      @default(0)
+  totalInserted Int      @default(0)
+  totalSkipped  Int      @default(0)
+  totalPages    Int      @default(0)
+
+  status        String   @default("RUNNING")
+  lastError     String?
+
+  completedAt   DateTime?
+  updatedAt     DateTime @updatedAt
+}
+
+
+
+
+

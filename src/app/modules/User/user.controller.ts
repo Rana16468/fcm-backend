@@ -177,6 +177,16 @@ const businessProfile: RequestHandler = catchAsync(async (req, res) => {
     });
 });
 
+const findMyBusinessProfile: RequestHandler = catchAsync(async (req, res) => {
+    const result = await UserService.findMyBusinessProfileIntoDb(req.user.id);
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Successfully fetched business profile",
+        data: result,
+    });
+});
+
 
 const UserController = {
     createUser,
@@ -189,6 +199,7 @@ const UserController = {
     qrStatus,
     refreshToken,
     logout,
-    businessProfile
+    businessProfile,
+    findMyBusinessProfile
 };
 export default UserController;

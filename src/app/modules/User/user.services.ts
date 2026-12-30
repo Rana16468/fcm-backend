@@ -35,6 +35,8 @@ const createTokenPair = (user: Pick<User, "id" | "role" | "email" | "phone">, se
     };
 };
 
+
+
 const createUserIntoDb = async (
     payload: Partial<TUser> & Pick<TUser, "email">,
     clientIpAddress: string
@@ -281,7 +283,7 @@ const createAccountIntoDb = async (payload: Partial<TUser>) => {
             });
         });
 
-    
+
         await invalidateCacheDomains("users");
     }
 
@@ -697,6 +699,30 @@ const businessProfileIntoDb = async (
         throw catchError(error, "Business profile update failed.");
     }
 };
+
+const findMyBusinessProfileIntoDb = async (userId: string) => {
+    try {
+        const result = await prisma.businessProfile.findUnique({
+            where: { userId },
+            select: {
+                businessName: true,
+
+                user: {
+                    select: {
+                        phone: true,
+                        city: true
+                    }
+                }
+
+
+            }
+        });
+
+        return result;
+    } catch (error) {
+        throw catchError(error, "Failed to fetch business profile.");
+    }
+}
 const UserService = {
     createUserIntoDb,
     createAccountIntoDb,
@@ -707,7 +733,8 @@ const UserService = {
     qrAuthorizeIntoDb,
     qrStatusIntoDb,
     refreshTokenIntoDb,
-    businessProfileIntoDb
+    businessProfileIntoDb,
+    findMyBusinessProfileIntoDb
 };
 
 export default UserService;

@@ -39,6 +39,17 @@ router.get("/all-product-list",
 
 )
 
-router.get('/wining-product', auth(Role.ADMIN, Role.USER), ProductsController.winningProduct)
+router.get('/wining-product', auth(Role.ADMIN, Role.USER), ProductsController.winningProduct);
+router.get(
+    '/specific-product-analysis/:productId',
+    auth(Role.ADMIN, Role.USER),
+    validationRequest(ProductsValidation.productIdParamsSchema),
+    ProductsController.spcificProductAnalysis
+);
+
+router.get(
+    '/check-meta',
+    ProductsController.checkMeta
+);
 
 export default router;

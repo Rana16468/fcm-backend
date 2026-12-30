@@ -663,9 +663,43 @@ const normalizeBooleanQuery = (query: QueryParams): QueryParams => {
     return normalized;
 };
 
-const findByAllPaymentIntoDb = async (query: QueryParams) => {
+type DateRangeQuery = {
+    startDate?: string;
+    endDate?: string;
+};
+
+const buildCreatedAtFilter = (startDate?: string, endDate?: string) => {
+    const createdAt: { gte?: Date; lte?: Date } = {};
+
+    if (startDate) {
+        const start = new Date(startDate);
+        if (!Number.isNaN(start.getTime())) {
+            // যদি শুধু YYYY-MM-DD আসে তবে দিনের শুরু থেকে ধরবে
+            if (/^\d{4}-\d{2}-\d{2}$/.test(startDate.trim())) {
+                start.setUTCHours(0, 0, 0, 0);
+            }
+            createdAt.gte = start;
+        }
+    }
+
+    if (endDate) {
+        const end = new Date(endDate);
+        if (!Number.isNaN(end.getTime())) {
+            // যদি শুধু YYYY-MM-DD আসে তবে দিনের শেষ মুহূর্ত পর্যন্ত ধরবে
+            if (/^\d{4}-\d{2}-\d{2}$/.test(endDate.trim())) {
+                end.setUTCHours(23, 59, 59, 999);
+            }
+            createdAt.lte = end;
+        }
+    }
+
+    return Object.keys(createdAt).length > 0 ? { createdAt } : {};
+};
+
+const findByAllPaymentIntoDb = async (query: QueryParams & DateRangeQuery) => {
     try {
-        const sanitizedQuery = normalizeBooleanQuery(query);
+        const { startDate, endDate, ...restQuery } = query;
+        const sanitizedQuery = normalizeBooleanQuery(restQuery as QueryParams);
 
         const builtQuery = new QueryBuilder(sanitizedQuery)
             .search(PAYMENT_SEARCH_FIELDS)
@@ -673,9 +707,16 @@ const findByAllPaymentIntoDb = async (query: QueryParams) => {
             .scope({ isDeleted: false })
             .build("createdAt", PAYMENT_SORT_FIELDS);
 
+        const dateFilter = buildCreatedAtFilter(startDate, endDate);
+
+        const whereCondition = {
+            ...builtQuery.where,
+            ...dateFilter,
+        };
+
         const [data, total] = await Promise.all([
             prisma.payment.findMany({
-                where: builtQuery.where,
+                where: whereCondition,
                 orderBy: builtQuery.orderBy,
                 skip: builtQuery.skip,
                 take: builtQuery.take,
@@ -699,7 +740,7 @@ const findByAllPaymentIntoDb = async (query: QueryParams) => {
                 },
             }),
             prisma.payment.count({
-                where: builtQuery.where,
+                where: whereCondition,
             }),
         ]);
 
