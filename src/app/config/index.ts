@@ -13,7 +13,8 @@ export default {
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:8080",
-    "http://localhost:3000"
+    "http://localhost:3000",
+    "https://finoraaaa.vercel.app"
   ].filter((origin): origin is string => Boolean(origin)),
   file_path: process.env.FILE_PATH,
   database_url: process.env.DATABASE_URL,
